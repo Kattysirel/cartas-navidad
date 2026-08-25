@@ -3,25 +3,28 @@
 import type React from "react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { cartas } from "@/lib/cartas"
+import { verificarAcceso } from "@/lib/cartas-actions"
 
 export function AccessForm() {
   const [nombre, setNombre] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
+    setLoading(true)
 
-    const carta = cartas.find((c) => c.nombre.toLowerCase() === nombre.toLowerCase() && c.password === password)
+    const resultado = await verificarAcceso(nombre, password)
 
-    if (carta) {
-      sessionStorage.setItem("cartaActual", JSON.stringify(carta))
+    if (resultado.success) {
+      sessionStorage.setItem("cartaActual", JSON.stringify(resultado.data))
       router.push("/carta")
     } else {
-      setError("Hmm... parece que el nombre o la respuesta secreta no coinciden. Intenta de nuevo con cariño.")
+      setError(resultado.message)
+      setLoading(false)
     }
   }
 
@@ -54,9 +57,10 @@ export function AccessForm() {
 
         <button
           type="submit"
-          className="w-full h-14 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-white text-base font-medium hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+          disabled={loading}
+          className="w-full h-14 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-white text-base font-medium hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50 disabled:opacity-60"
         >
-          Ver mi carta
+          {loading ? "Buscando..." : "Ver mi carta"}
         </button>
       </form>
 

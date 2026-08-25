@@ -1,5 +1,6 @@
 export const TABLES = {
   EMAIL_LIST: "email-list",
+  CARTAS: "cartas",
 };
 
 export const socialLinks = {
